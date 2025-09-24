@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>ASCII Message</title>
+<style>
+  html,body{height:100%;margin:0;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#ff6b6b,#7b2ff7);font-family:monospace;color:#0f0}
+  .wrap{text-align:center}
+  pre{background:rgba(0,0,0,0.5);display:inline-block;padding:18px;border-radius:10px;
+    white-space:pre;font-size:15px;line-height:1;}
+  .note{color:#fff;margin-top:12px;font-weight:600}
+  /* vùng bí mật 50x50 ở góc phải dưới */
+  .secret{position:fixed;right:18px;bottom:18px;width:50px;height:50px;}
+  .reveal{opacity:0;pointer-events:none;transition:all .18s;transform:translateY(6px);
+    background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.15);
+    color:#000;padding:6px 8px;border-radius:8px;font-weight:700}
+  .secret:hover .reveal{opacity:1;pointer-events:auto;transform:translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <pre id="out"></pre>
+  <div class="note" id="note">HAPPY BIRTHDAY STELLA</div>
+</div>
+
+<!-- vùng bí mật: di chuột vào sẽ hiện nút -->
+<div class="secret" title="Hover me">
+  <button class="reveal" id="btn">Say I ♥ Stella</button>
+</div>
+
+<script>
+let text = "HAPPY BIRTHDAY STELLA";      // mặc định
+const txtI = "I LOVE YOU STELLA";
+const chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const rows = 7;
+const maps = {
+ " ":"00000,00000,00000,00000,00000,00000,00000".split(","),
+ "A":["01110","10001","10001","11111","10001","10001","10001"],
+ "B":["11110","10001","10001","11110","10001","10001","11110"],
+ "D":["11110","10001","10001","10001","10001","10001","11110"],
+ "E":["11111","10000","10000","11110","10000","10000","11111"],
+ "H":["10001","10001","10001","11111","10001","10001","10001"],
+ "I":["11111","00100","00100","00100","00100","00100","11111"],
+ "L":["10000","10000","10000","10000","10000","10000","11111"],
+ "O":["01110","10001","10001","10001","10001","10001","01110"],
+ "P":["11110","10001","10001","11110","10000","10000","10000"],
+ "R":["11110","10001","10001","11110","10100","10010","10001"],
+ "S":["01111","10000","10000","01110","00001","00001","11110"],
+ "T":["11111","00100","00100","00100","00100","00100","00100"],
+ "U":["10001","10001","10001","10001","10001","10001","01110"],
+ "V":["10001","10001","10001","10001","01010","01010","00100"],
+ "Y":["10001","10001","01010","00100","00100","00100","00100"]
+};
+
+function randChar(){ return chars[Math.floor(Math.random()*chars.length)]; }
+
+function buildAndDraw(){
+  const outLines = Array(rows).fill("");
+  for(let r=0;r<rows;r++){
+    for(let ch of text){
+      if(ch===" "){ outLines[r]+= "     "; continue; }
+      const row = maps[ch] || maps[" "];
+      for(let c of row[r]?row[r]:row) outLines[r]+= c=="1"?randChar():" ";
+      outLines[r]+= "  ";
+    }
+  }
+  document.getElementById("out").textContent = outLines.join("\n");
+  document.getElementById("note").textContent = text;
+}
+
+setInterval(buildAndDraw,200); // random effect
+
+// nút: khi bấm sẽ đổi text
+document.getElementById("btn").addEventListener("click", ()=>{
+  text = txtI;
+  buildAndDraw();
+});
+</script>
+</body>
+</html>
